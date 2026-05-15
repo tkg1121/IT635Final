@@ -1,0 +1,1 @@
+"""MongoDB CMDB demo application."""

@@ -12,13 +12,14 @@ The database is a Configuration Management Database (CMDB) designed to store con
 
 The main setup script creates the `cmdb_final` database, creates the collections, applies schema validation, creates indexes, and inserts a small sample dataset based on the live lab environment.
 
-## Main Files
+## Repository Layout
 
-- setup script: [mongodb_final/setup_cmdb_mongodb.js](mongodb_final/setup_cmdb_mongodb.js)
-- validator test: [mongodb_final/test_validation.js](mongodb_final/test_validation.js)
-- live setup output: [mongodb_final/live_setup_output.txt](mongodb_final/live_setup_output.txt)
-- live validation output: [mongodb_final/live_validation_output.txt](mongodb_final/live_validation_output.txt)
-- proposal text: [proposal.md](proposal.md)
+- [mongodb_final](mongodb_final): MongoDB setup script, validator test, and saved live outputs
+- [ansible](ansible): the same live collection inventory and playbook structure used for the CMDB environment
+- [app](app): a lightweight Python query demo that interfaces with MongoDB
+- [sample_data](sample_data): snapshot data from the live lab used to shape the MongoDB sample documents
+- [screenshots](screenshots): Proxmox and MongoDB command captures from the live environment
+- [proposal.md](proposal.md): proposal text for the final project
 
 ## How To Run
 
@@ -38,6 +39,39 @@ Run the validation test:
 
 ```bash
 mongosh mongodb_final/test_validation.js
+```
+
+## Optional Python Demo Interface
+
+Set environment variables:
+
+```bash
+export CMDB_MONGO_URI=mongodb://127.0.0.1:27017/
+export CMDB_MONGO_DB=cmdb_final
+```
+
+Install the dependency:
+
+```bash
+pip install -r requirements.txt
+```
+
+List the hosts:
+
+```bash
+python -m app.cli list-hosts
+```
+
+Show users for one host:
+
+```bash
+python -m app.cli show-users --host-id host-vm-117
+```
+
+Show storage for one host:
+
+```bash
+python -m app.cli show-storage --host-id host-vm-117
 ```
 
 Example query:
@@ -77,6 +111,24 @@ This browser-based noVNC console was used to verify the live controller environm
 ![Proxmox managed VM](screenshots/03-proxmox-vm-console.png)
 
 This screenshot shows one of the live guest systems used as the basis for the CMDB sample data.
+
+### MongoDB Setup in Proxmox noVNC
+
+![MongoDB setup in browser console](screenshots/07-browser-mongo-collections.png)
+
+This browser-based noVNC capture shows the MongoDB setup script being run inside container `111` from the live Proxmox environment.
+
+### MongoDB Validation in Proxmox noVNC
+
+![MongoDB validation in browser console](screenshots/08-browser-mongo-validator.png)
+
+This screenshot shows the validator test in the live console, including the failed invalid insert that proves schema validation is active.
+
+### MongoDB Host Query in Proxmox noVNC
+
+![MongoDB host query in browser console](screenshots/09-browser-mongo-hosts.png)
+
+This query shows the host documents stored in the `cmdb_final.hosts` collection using the live lab sample data.
 
 ### MongoDB Setup Output
 
